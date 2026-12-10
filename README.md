@@ -75,21 +75,3 @@ npm.cmd test
 ```
 
 Tests use synthetic data and mocked OpenAI responses; they do not consume API credits. Live inference still requires a valid key, billing, and model access.
-
-## Team handover
-
-1. Use an organization-approved **private Git repository**. Review the files to include, commit the source, tests, lockfile, `.env.example`, MCP configuration, and documentation, then push and give the receiving team access. No remote is configured automatically.
-2. Never include `.env`, API tokens, `node_modules`, cloned repositories, `data/local`, or saved analyses in the source handover. They are ignored by Git. Inspect `mcp.config.json` for hard-coded secrets before committing custom MCP definitions; use environment placeholders instead.
-3. Each recipient clones the project, runs `npm.cmd ci`, copies `.env.example` to `.env` once, and supplies their own approved credentials and repository paths. Run `npm.cmd test`, then `npm.cmd start`.
-4. Before signing off, use authorized data to run a requirement, a selected ref, a base/head comparison, and a real PR. Check the retrieved revision, citations and coverage; refresh during a job, cancel another, reopen history, download both exports, and ask a follow-up question. Live runs incur API charges and are not part of the automated suite.
-5. To share findings only, use the Markdown export after reviewing it for confidential content. JSON exports contain retained source excerpts, change text and repository metadata. Transfer historical reports only through an approved channel; stop the app before backing up its local data.
-
-The application is a single-user local tool. Each team member runs their own instance. A shared hosted deployment needs authentication, user/data isolation and deployment hardening; do not expose this service through a tunnel or change its loopback binding as a substitute.
-
-### Troubleshooting
-
-- **PowerShell blocks npm:** use `npm.cmd`, as shown above; no execution-policy change is needed.
-- **No local repositories:** check paths in `REPOSITORY_ROOTS`, ensure directories exist, and restart. A plain directory supports proposed changes; branch/ref comparisons require a Git repository with those commits.
-- **GitHub 401/403/404 or search gaps:** check token permissions, repository access, SSO and rate limits. Large workspace reviews can take several minutes.
-- **OpenAI error:** verify key, billing, model access and structured-output support. A green configuration indicator only checks that a key is present. Timeouts and invalid provider output fail the job explicitly; correct the issue and rerun.
-- **Port occupied:** set a free `PORT` in `.env` and restart; do not stop an unrelated process. Use one server process per workspace/database.
