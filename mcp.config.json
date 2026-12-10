@@ -1,0 +1,52 @@
+{
+  "servers": [
+    {
+      "id": "local-repositories",
+      "name": "Local Repository MCP",
+      "description": "Reads, searches, and compares explicitly allowed local repositories.",
+      "transport": "stdio",
+      "command": "node",
+      "args": ["server/mcp/repository-server.mjs"],
+      "env": {
+        "REPOSITORY_ROOTS": "${REPOSITORY_ROOTS}"
+      },
+      "capability": "repository",
+      "toolMap": {
+        "list": "repo_list",
+        "catalog": "repo_catalog",
+        "inspect": "repo_inspect",
+        "index": "repo_index",
+        "tree": "repo_tree",
+        "search": "repo_search",
+        "searchAll": "repo_search_all",
+        "read": "repo_read_file",
+        "diff": "repo_git_diff",
+        "owners": "repo_codeowners"
+      }
+    },
+    {
+      "id": "github",
+      "name": "GitHub MCP",
+      "description": "Reads repositories and pull requests through the GitHub API.",
+      "transport": "stdio",
+      "command": "node",
+      "args": ["server/mcp/github-server.mjs"],
+      "env": {
+        "GITHUB_TOKEN": "${GITHUB_TOKEN}",
+        "GITHUB_REPOSITORIES": "${GITHUB_REPOSITORIES}"
+      },
+      "capability": "github",
+      "toolMap": {
+        "list": "github_list_repositories",
+        "inspect": "github_repository",
+        "tree": "github_tree",
+        "search": "github_search_code",
+        "searchAll": "github_search_all",
+        "read": "github_read_file",
+        "pullRequest": "github_pull_request",
+        "compare": "github_compare",
+        "owners": "github_codeowners"
+      }
+    }
+  ]
+}

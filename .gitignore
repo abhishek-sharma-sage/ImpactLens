@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+data/analyses/*.json
+data/analyses/*.tmp
+data/repositories/*
+!data/repositories/.gitkeep
+node_modules/
+.vscode/
+.npm-cache/
+data/enterprise/
+data/local/
+.DS_Store
+Thumbs.db

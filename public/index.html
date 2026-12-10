@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1729" />
+    <title>ImpactLens — AI change impact simulator</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/impactlens3.css" />
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand"><div class="brand-mark"><i></i><i></i><i></i></div><div><strong>impact<span>lens</span></strong><small>AI change intelligence</small></div></div>
+        <div class="workspace"><div class="avatar">IL</div><div><strong>Local workspace</strong><small>Your configured repositories</small></div></div>
+        <nav>
+          <div class="nav-label">Workspace</div>
+          <button class="nav-item active" data-view="simulator"><b>⌁</b><span>Simulator</span></button>
+          <button class="nav-item" data-view="connections"><b>◈</b><span>MCP connections</span><em id="connectionCount">0</em></button>
+          <button class="nav-item" data-view="organization"><b>⌘</b><span>Dependency graph</span></button>
+          <button class="nav-item" data-view="history"><b>◷</b><span>Analysis history</span></button>
+          <button class="nav-item" data-view="metrics"><b>◎</b><span>Prediction metrics</span></button>
+          <div class="nav-label spaced">System</div>
+          <button class="nav-item" data-view="architecture"><b>⌘</b><span>How it works</span></button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="runtime-card"><span class="runtime-pulse"></span><div><strong>Grounded AI</strong><small>Model + MCP evidence</small></div></div>
+          <div class="profile"><div class="profile-avatar">IL</div><div><strong>OpenAI API</strong><small>Local-only workspace</small></div></div>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div><span>Workspace</span><b>/</b><strong id="breadcrumb">Change simulator</strong></div>
+          <div class="runtime-status"><span class="status-pill loading" id="aiStatus"><i></i>AI checking</span><span class="status-pill loading" id="mcpStatus"><i></i>MCP checking</span></div>
+        </header>
+
+        <div class="view active" id="view-simulator">
+          <section class="hero">
+            <div><div class="eyebrow"><i></i>ORGANIZATION-WIDE CHANGE INTELLIGENCE</div><h1>Understand the blast radius<br /><em>across services</em> before code ships.</h1><p>Provide one change. ImpactLens discovers affected repositories through MCP, verifies dependencies with source evidence, and produces a cross-service test and rollout plan.</p></div>
+            <div class="hero-actions"><button class="button ghost" id="resetButton">Reset</button><button class="button primary" id="analyzeButton"><span>✦</span> Analyze with AI</button></div>
+          </section>
+
+          <div class="configuration-warning hidden" id="configurationWarning">
+            <div>!</div><p><strong>OpenAI configuration required</strong><span>Set OPENAI_API_KEY in .env and restart the server. API usage is billed to that key's OpenAI project.</span></p>
+          </div>
+
+          <section class="setup-grid">
+            <article class="card source-card">
+              <div class="card-heading"><div><span class="step-number">01</span><div><h2>Choose the change source</h2><p>The primary repository starts organization-wide dependency discovery.</p></div></div><span class="live-chip"><i></i> LIVE MCP</span></div>
+              <div class="source-tabs">
+                <button class="active" data-source="local">Local repository</button>
+                <button data-source="github">GitHub repository</button>
+                <button data-source="pr">GitHub pull request</button>
+              </div>
+              <div class="form-grid">
+                <label><span>MCP server</span><select id="mcpServer"></select></label>
+                <label><span>Analysis scope</span><select id="analysisScope"><option value="workspace">All connected repositories</option><option value="repository">Primary repository only</option></select></label>
+                <label id="localRepoField"><span>Primary repository</span><select id="repositorySelect"><option>Loading repositories…</option></select></label>
+                <label class="hidden" id="githubRepoField"><span>Repository URL or owner/name</span><input id="githubRepository" placeholder="acme/billing-service" /></label>
+                <label class="hidden full" id="prUrlField"><span>Pull-request URL</span><input id="prUrl" placeholder="https://github.com/acme/billing-service/pull/42" /></label>
+                <label id="refField"><span>Branch / tag / commit <small>optional</small></span><input id="repositoryRef" placeholder="Current working tree if empty" /></label>
+                <label id="compareField"><span>Compare refs <small>optional</small></span><div class="split-input"><input id="baseRef" placeholder="base" /><input id="headRef" placeholder="head" /></div></label>
+                <label class="hidden full" id="relatedReposField"><span>Connected GitHub workspace repositories <small>optional; one owner/repository per line</small></span><textarea id="relatedRepositories" placeholder="acme/collaboration-service&#10;acme/data-mapping-service&#10;acme/access-control-service"></textarea></label>
+              </div>
+              <div class="repo-inspection" id="repoInspection"><span>⌁</span><p>Select the primary repository. All connected repositories includes configured repositories and any additional repositories you supply.</p><button id="inspectButton">Inspect</button></div>
+              <p class="graph-help">Thorough review makes one OpenAI request per accessible repository plus one final synthesis request. Source evidence is bounded; this takes longer and costs more than a single request.</p>
+              <p class="graph-help">A branch, tag or commit selects the source snapshot for your proposed change. To analyze existing changes without extra text, provide a PR URL or both base and head. Comparisons read the head snapshot and changes since the merge base; the separate branch field is ignored.</p>
+            </article>
+
+            <article class="card change-card">
+              <div class="card-heading"><div><span class="step-number">02</span><div><h2>Describe the proposed change <small>(optional for PRs / comparisons)</small></h2><p>For a PR or base/head comparison, ImpactLens retrieves the changes automatically. Otherwise describe or upload the proposed change.</p></div></div><label class="upload" for="fileUpload">Upload file ↑</label><input type="file" id="fileUpload" hidden /></div>
+              <div class="input-tabs">
+                <button class="active" data-input="requirement">✦ Requirement</button><button data-input="diff">⌘ Git diff</button><button data-input="api">{ } API</button><button data-input="database">▦ Database</button><button data-input="event">◌ Event</button><button data-input="document">▤ Brief</button>
+              </div>
+              <div class="editor">
+                <div class="editor-bar"><span id="inputFilename">requirement.txt</span><span id="inputHint">Describe the behavior you want to introduce or change.</span><em id="characterCount">0 characters</em></div>
+                <textarea id="changeInput" spellcheck="false" placeholder="Example: Add a SUSPENDED customer status. Suspended customers cannot create new payments, but historical invoices must remain visible. Expose the status through the API and partner event."></textarea>
+              </div>
+              <div class="accepted"><span>Accepted</span><b>TEXT</b><b>DIFF</b><b>OPENAPI</b><b>SQL</b><b>JSON</b><b>AVRO</b><b>PROTOBUF</b><b>MARKDOWN</b></div>
+            </article>
+          </section>
+
+          <section class="analysis-progress hidden" id="analysisProgress">
+            <button class="button ghost" id="cancelAnalysis">Cancel analysis</button>
+            <div class="progress-title"><span class="spinner"></span><div><strong id="progressTitle">Connecting to repository MCP…</strong><small id="progressDetail">Retrieving only evidence allowed by the selected source.</small></div></div>
+            <div class="progress-track"><i id="progressBar"></i></div>
+            <div class="progress-steps"><span class="active">MCP context</span><span>Cross-repo discovery</span><span>Evidence retrieval</span><span>AI reasoning</span><span>Citation validation</span></div>
+          </section>
+
+          <section class="results hidden" id="results">
+            <div class="results-heading"><div><div class="eyebrow"><i></i>CROSS-REPOSITORY ANALYSIS COMPLETE <span id="analysisMeta"></span></div><h2 id="resultTitle"></h2></div><div><button class="button ghost" id="exportJson">Export JSON</button><button class="button ghost" id="exportMarkdown">Export Markdown</button></div></div>
+            <div class="summary-grid">
+              <article class="card score-card"><div class="kicker">OVERALL IMPACT</div><div class="score-content"><div class="score-ring" id="scoreRing"><strong id="scoreValue">0</strong><small>/100</small></div><div><span class="risk-label" id="scoreLevel">UNKNOWN</span><p id="scoreExplanation"></p></div></div><div class="dimensions" id="dimensions"></div></article>
+              <article class="card summary-card"><div class="kicker">AI SUMMARY</div><p id="resultSummary"></p><div class="metrics" id="metrics"></div><div class="retrieval-note" id="retrievalNote"></div></article>
+            </div>
+            <article class="card repository-assessments" id="repositoryAssessments"></article>
+            <div class="results-grid impact-results">
+              <article class="card graph-card"><div class="section-heading"><div><div class="kicker">BLAST RADIUS</div><h3>Component impact</h3></div></div><div class="graph-filters" aria-label="Component impact filters"><button class="active" data-graph="all">All components</button><button data-graph="direct">Direct</button><button data-graph="indirect">Indirect</button><button data-graph="unaffected">Unaffected</button></div><div class="graph" id="impactGraph"></div><div class="grounding-caption">Circles show predicted impact classifications, not a verified call graph. Unproven component dependency arrows are omitted.</div></article>
+              <article class="card risk-card"><div class="section-heading"><div><div class="kicker">PREDICTED CONSEQUENCES</div><h3>What could break?</h3></div><span id="riskCount"></span></div><div id="riskList" class="risk-list"></div></article>
+            </div>
+            <div class="results-grid cross-results">
+              <article class="card dependency-card"><div class="section-heading"><div><div class="kicker">CROSS-REPOSITORY CONTRACTS</div><h3>Source-cited dependencies</h3></div><span class="evidence-count" id="dependencyCount"></span></div><div id="dependencyList" class="dependency-list"></div></article>
+              <article class="card test-card"><div class="section-heading"><div><div class="kicker">TEST IMPACT ADVISOR</div><h3>Targeted validation plan</h3></div><span class="evidence-count" id="testCount"></span></div><div id="testPlan" class="test-plan"></div></article>
+            </div>
+            <div class="evidence-grid">
+              <article class="card evidence-card"><div class="section-heading"><div><div class="kicker">SOURCE-GROUNDED REASONING</div><h3>Repository evidence</h3></div><span class="evidence-count" id="evidenceCount"></span></div><div id="evidenceList" class="evidence-list"></div></article>
+              <article class="card recommendation-card"><div class="kicker">RECOMMENDED PATH</div><h3 id="recommendationTitle"></h3><p id="recommendationRationale"></p><ol id="recommendationSteps"></ol><div class="alternative-list" id="alternatives"></div></article>
+            </div>
+            <div class="results-grid">
+              <article class="card ownership-card"><div class="kicker">CODE OWNERSHIP</div><h3>Teams to involve</h3><div id="ownershipList"></div></article>
+              <article class="card rollout-card"><div class="kicker">ROLLOUT SAFETY</div><h3 id="rolloutStrategy"></h3><div id="rolloutDetails"></div></article>
+            </div>
+            <article class="card unknowns-card"><div><div class="kicker">CONFIDENCE BOUNDARY</div><h3>What the evidence cannot prove</h3></div><ul id="unknowns"></ul></article>
+            <article class="card feedback-card"><div><div class="kicker">LEARNING LOOP</div><h3>Was this prediction correct?</h3><p>Record the real outcome so the organization dependency graph improves over time.</p></div><div class="feedback-actions"><button data-verdict="confirmed">Confirmed</button><button data-verdict="partial">Partially correct</button><button data-verdict="missed">Missed impact</button></div><textarea id="outcomeNotes" placeholder="Actual affected repositories, failed tests, or missed impact…"></textarea><button class="button primary" id="saveOutcome">Save outcome</button></article>
+            <article class="card ask-card"><div><span>✦</span><div><div class="kicker">ASK IMPACTLENS</div><h3>Question the analysis</h3><p>Answers remain grounded in this analysis and its repository evidence.</p></div></div><div class="ask-form"><input id="questionInput" placeholder="Why is the API compatibility risk high?" /><button class="button primary" id="askQuestion">Ask AI</button></div><div class="answer hidden" id="answer"></div></article>
+          </section>
+        </div>
+
+        <div class="view" id="view-connections">
+          <section class="page-title"><div><div class="eyebrow"><i></i>MODEL CONTEXT PROTOCOL</div><h1>MCP connections</h1><p>These servers provide tools and evidence to ImpactLens at runtime.</p></div><button class="button primary" id="reloadConnections">↻ Reload connections</button></section>
+          <div class="connection-grid" id="connectionGrid"></div>
+          <article class="card config-help"><h3>Add another MCP server</h3><p>Edit <code>mcp.config.json</code>. ImpactLens supports local stdio servers and remote Streamable HTTP servers. Secrets can reference environment variables such as <code>${MCP_TOKEN}</code>.</p><pre>{
+  "id": "architecture-catalog",
+  "transport": "streamable-http",
+  "url": "https://mcp.example.com/mcp",
+  "headers": { "Authorization": "Bearer ${MCP_TOKEN}" }
+}</pre></article>
+        </div>
+
+        <div class="view" id="view-history">
+          <section class="page-title"><div><div class="eyebrow"><i></i>PERSISTENT REPORTS</div><h1>Analysis history</h1><p>Saved locally on this machine. Reopen any report without rerunning the model.</p></div><button class="button ghost" id="refreshHistory">↻ Refresh</button></section>
+          <div class="history-list card" id="historyList"></div>
+        </div>
+
+        <div class="view" id="view-organization">
+          <section class="page-title"><div><div class="eyebrow"><i></i>PERSISTENT ORGANIZATION MEMORY</div><h1>Dependency graph</h1><p>Cited, directed repository relationships from saved analyses. Historical observations may reflect different revisions; feedback does not independently verify each relationship.</p></div><button class="button ghost" id="refreshGraph">↻ Refresh</button></section>
+          <div class="org-summary" id="organizationSummary"></div>
+          <article class="card org-graph-card"><div id="organizationGraph" class="organization-graph"></div></article>
+          <article class="card dependency-table-card"><div class="section-heading"><div><div class="kicker">OBSERVED CONTRACTS</div><h3>Cross-repository relationships</h3></div></div><div id="organizationEdges"></div></article>
+        </div>
+
+        <div class="view" id="view-metrics">
+          <section class="page-title"><div><div class="eyebrow"><i></i>MEASURABLE CHANGE INTELLIGENCE</div><h1>Prediction metrics</h1><p>Track cross-repository coverage and compare predicted impact with the outcome reported by engineers.</p></div><button class="button ghost" id="refreshMetrics">↻ Refresh</button></section>
+          <div class="metric-cards" id="metricCards"></div>
+          <article class="card metrics-explainer"><h3>How learning works</h3><p>ImpactLens never treats an old prediction as current source evidence. Outcomes improve discovery hints and measurable accuracy, while every new report must still cite current repository files.</p></article>
+        </div>
+
+        <div class="view" id="view-architecture">
+          <section class="page-title"><div><div class="eyebrow"><i></i>TRUSTED AI PIPELINE</div><h1>How ImpactLens works</h1><p>The application uses MCP for evidence access and AI for consequence reasoning.</p></div></section>
+          <div class="architecture-flow">
+            <article class="card"><span>01</span><h3>Repository MCP</h3><p>A scoped MCP server lists, searches, and reads approved repositories or GitHub PRs.</p></article><i>→</i>
+            <article class="card"><span>02</span><h3>Workspace discovery</h3><p>Shared symbols, APIs, events, data objects, and permissions identify candidate repositories.</p></article><i>→</i>
+            <article class="card"><span>03</span><h3>Deep evidence</h3><p>ImpactLens reads only the strongest files from each candidate repository.</p></article><i>→</i>
+            <article class="card"><span>04</span><h3>AI reasoning</h3><p>The model produces dependencies, risks, owners, tests, and rollout guidance.</p></article><i>→</i>
+            <article class="card"><span>05</span><h3>Citation guard</h3><p>Unsupported repositories, dependencies, paths, and line ranges are removed.</p></article>
+          </div>
+          <article class="card trust-boundary"><h3>Trust boundary</h3><div><p><strong>Browser</strong><span>Never receives API keys or repository credentials.</span></p><p><strong>Backend</strong><span>Owns secrets, MCP sessions, retrieval, and model calls.</span></p><p><strong>Model</strong><span>Cannot browse arbitrary files; it reasons over scoped evidence.</span></p><p><strong>Reports</strong><span>Unknowns stay explicit; unsupported citations are rejected.</span></p></div></article>
+        </div>
+        <footer><span>ImpactLens 3.0 · organization-wide AI + MCP change intelligence</span><span><i></i>Local backend online</span></footer>
+      </main>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+button:disabled { opacity: .5; cursor: not-allowed; }
+.coverage-details { margin-top: 10px; white-space: pre-wrap; color: #617688; font-size: 13px; }
+.hidden { display: none !important; }
+
+.impact-results { grid-template-columns: minmax(0, 1fr); }
+.graph-card, .org-graph-card, .dependency-table-card, .results-grid > .card { min-width: 0; }
+.graph, .organization-graph { height: auto; overflow: visible; }
+.graph-subheading { margin: 20px 0 12px; color: #233d56; font-size: 15px; }
+.graph-help { margin: 12px 0 18px; color: #4c6278; font-size: 12px; line-height: 1.65; }
+.radial-scroll { max-width: 100%; max-height: 900px; overflow: auto; border: 1px solid #dce5ed; border-radius: 12px; background: radial-gradient(circle, #fff 0%, #f0f5fb 100%); }
+.radial-scroll:focus-visible, .radial-node:focus-visible { outline: 3px solid #2372be; outline-offset: 3px; }
+.radial-board { position: relative; margin: auto; }
+.radial-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.radial-wire { stroke: #52677f; stroke-width: 2; fill: none; }
+.radial-node { position: absolute; width: 200px; transform: translate(-50%, -80px); text-align: center; padding: 0 5px 8px; border-radius: 12px; }
+.radial-circle { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 12px; border: 2px solid var(--impact-color, #406b96); border-radius: 50%; background: var(--impact-bg, #e8f1fc); color: var(--impact-color, #204f7e); font-size: 17px; font-weight: 800; box-shadow: 0 4px 12px #203b5514; }
+.radial-source .radial-circle { border-width: 3px; }
+.radial-node strong { display: block; color: #19354f; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; background: #f7faffed; border-radius: 5px; }
+.radial-node small { display: block; margin: 7px 0 10px; color: #425b74; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.radial-node.selected .radial-circle { box-shadow: 0 0 0 5px #2372be26; }
+.radial-detail { display: none; position: absolute; z-index: 3; top: 72px; left: 100%; width: 250px; padding: 12px; border: 1px solid #bfcede; border-radius: 9px; background: white; box-shadow: 0 5px 18px #203b5524; font-size: 12px; color: #19354f; line-height: 1.6; overflow-wrap: anywhere; text-align: left; }
+.radial-node:hover .radial-detail:not(:empty), .radial-node:focus .radial-detail:not(:empty) { display: block; }
+.graph-filter-empty { padding: 12px; color: #425b74; font-size: 13px; }
+.severity-critical { --impact-color: #a52b49; --impact-bg: #fcebf0; }
+.severity-high { --impact-color: #a84119; --impact-bg: #fff0e8; }
+.severity-medium { --impact-color: #795800; --impact-bg: #fff5d5; }
+.severity-low { --impact-color: #086c58; --impact-bg: #e4f6ef; }
+.severity-unaffected, .severity-unknown { --impact-color: #4c6278; --impact-bg: #ecf1f6; }
+.graph-severity { border-radius: 5px; padding: 4px 8px; color: var(--impact-color); background: var(--impact-bg); font-size: 11px; font-weight: 700; text-transform: capitalize; }
+.repository-assessments { display: grid; gap: 10px; margin-top: 14px; }
+.repository-assessment { border: 1px solid #dce5ed; border-left: 4px solid #66809a; padding: 12px; border-radius: 8px; color: #19354f; overflow-wrap: anywhere; }
+.repository-assessment strong { display: block; }
+.repository-assessment small { display: block; font-weight: 700; margin: 6px 0; }
+.repository-assessment p { margin: 5px 0; line-height: 1.6; }
+.repository-assessment.status-impacted { border-left-color: #a84119; }
+.graph-filters { gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+.graph-filters button { font-size: 12px; padding: 7px 12px; color: #4c6278; }
+.edge-row { grid-template-columns: minmax(0, 1fr) 80px 75px 130px; }
+.edge-row strong { overflow-wrap: anywhere; font-size: 12px; line-height: 1.6; }
+.edge-row span, .edge-row b { font-size: 11px; line-height: 1.5; }
+.dependency-row > div { flex-wrap: wrap; }
+.dependency-row > div strong { overflow-wrap: anywhere; min-width: 0; font-size: 12px; line-height: 1.6; }
+.dependency-row > b { float: none; display: inline-block; margin: 8px 0 0; font-size: 11px; }
+.dependency-row p { font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.test-plan li div { min-width: 0; }
+.test-plan li strong { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .radial-scroll { max-height: 620px; }
+  .edge-row { grid-template-columns: minmax(0, 1fr) 110px; gap: 8px; }
+  .edge-row strong { grid-column: 1 / -1; }
+  .edge-row b { text-align: left; }
+  .graph-card .section-heading { align-items: start; flex-wrap: wrap; gap: 12px; }
+}
